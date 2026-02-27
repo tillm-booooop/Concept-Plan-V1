@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Strategy Architect OS 🧠</title>
+    <title>Strategy Architect OS V12 🧠</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <style>
         :root {
@@ -16,6 +16,7 @@
             --text: #e0e6ff;
             --ai-glow: #00ffcc;
             --gradient: linear-gradient(135deg, var(--violet), var(--magenta));
+            --blocked: #444;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
@@ -48,7 +49,16 @@
             width: 100%; padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); 
             background: var(--navy-light); color: #fff; margin-bottom: 10px; outline: none; font-size: 1rem; transition: 0.3s;
         }
-        input:focus, textarea:focus { border-color: var(--magenta); background: rgba(255,255,255,0.05); }
+
+        .ai-box { background: rgba(0, 255, 204, 0.05); border: 1px dashed var(--ai-glow); border-radius: 15px; padding: 15px; margin: 15px 0; font-size: 0.85rem; color: #a0ffe0; line-height: 1.4; }
+        
+        /* Implementierungs-Roadmap Styles */
+        .roadmap-container { display: flex; flex-direction: column; gap: 15px; }
+        .phase-label { font-size: 0.7rem; color: var(--magenta); font-weight: bold; text-transform: uppercase; margin-top: 10px; }
+        .task-node { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; }
+        .task-ready { border-left: 4px solid var(--ai-glow); background: rgba(0, 255, 204, 0.05); }
+        .task-blocked { border-left: 4px solid var(--blocked); opacity: 0.5; }
+        .task-complete { border-left: 4px solid var(--violet); background: rgba(112, 0, 255, 0.1); text-decoration: line-through; }
 
         button { 
             width: 100%; padding: 18px; border: none; border-radius: 15px; 
@@ -57,26 +67,16 @@
         }
         button:active { transform: scale(0.96); }
 
-        .menu-btn { background: var(--navy-light); padding: 25px; border-radius: 20px; text-align: center; border: 1px solid var(--glass-border); cursor: pointer; transition: 0.3s; font-weight: bold; }
-        .menu-btn:hover { border-color: var(--accent); transform: translateY(-3px); }
-
-        .ai-feedback { background: rgba(0, 255, 204, 0.05); border: 1px dashed var(--ai-glow); border-radius: 15px; padding: 15px; margin-bottom: 20px; font-size: 0.85rem; color: #a0ffe0; line-height: 1.4; display: none; }
-        .task-item { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid var(--ai-glow); font-size: 0.9rem; }
-
         nav { position: fixed; bottom: 0; width: 100%; display: flex; justify-content: space-around; background: rgba(5, 8, 20, 0.95); padding: 18px; border-top: 1px solid var(--glass-border); backdrop-filter: blur(20px); z-index: 100; }
         nav button { background: none; color: #50587a; border:none; font-size: 1.5rem; cursor:pointer; }
         nav button.active { color: var(--accent); text-shadow: 0 0 10px var(--accent); }
-
-        .grid { display: grid; gap: 15px; grid-template-columns: 1fr; }
-        @media(min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
     </style>
 </head>
 <body>
 
 <div id="login-screen" style="position:fixed;inset:0;background:var(--bg);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:1000;">
     <h1 style="color:var(--magenta); letter-spacing:8px; text-shadow: 0 0 20px var(--magenta);">STRATEGY CORE</h1>
-    <p style="margin-top:10px; opacity:0.6; font-size:0.7rem;">AUTHORIZATION REQUIRED</p>
-    <input type="password" id="pw-input" placeholder="Passwort eingeben..." style="width:280px; text-align:center; margin-top:30px;">
+    <input type="password" id="pw-input" placeholder="Passwort..." style="width:280px; text-align:center; margin-top:30px;">
     <button onclick="checkPw()" style="width:280px">Boot Strategy</button>
 </div>
 
@@ -87,71 +87,54 @@
         <div class="card">
             <div class="ai-status"><div class="ai-dot"></div>Neural Engine Online</div>
             <h2 style="margin-bottom:20px">Blueprint Central</h2>
-            <div class="grid">
-                <div class="menu-btn" onclick="navTo('positioning')">🏗️ Positionierung</div>
-                <div class="menu-btn" onclick="navTo('persona')">🧠 Psychografik</div>
-                <div class="menu-btn" onclick="navTo('funnel')">🗺️ Funnel Design</div>
-                <div class="menu-btn" onclick="navTo('economics')">📈 Economics</div>
-                <div class="menu-btn" onclick="navTo('action')" style="background:var(--gradient)">⚡ Action Plan</div>
+            <div style="display:grid; gap:15px; grid-template-columns: 1fr 1fr;">
+                <div class="menu-btn" style="background:var(--navy-light); padding:20px; border-radius:15px; text-align:center; cursor:pointer;" onclick="navTo('positioning')">🏗️ Positioning</div>
+                <div class="menu-btn" style="background:var(--navy-light); padding:20px; border-radius:15px; text-align:center; cursor:pointer;" onclick="navTo('persona')">🧠 Psycho</div>
+                <div class="menu-btn" style="background:var(--navy-light); padding:20px; border-radius:15px; text-align:center; cursor:pointer;" onclick="navTo('funnel')">🗺️ Funnel</div>
+                <div class="menu-btn" style="background:var(--gradient); padding:20px; border-radius:15px; text-align:center; cursor:pointer;" onclick="navTo('action')">⚡ Roadmap</div>
             </div>
         </div>
     </div>
 
     <div id="page-positioning" class="page">
         <div class="card">
-            <div class="ai-status"><div class="ai-dot"></div>Audit Active</div>
+            <div class="ai-status"><div class="ai-dot"></div>AI Thinking...</div>
             <h3>Core Positionierung</h3>
-            <div id="ai-pos-feedback" class="ai-feedback"></div>
+            <div id="ai-pos-suggest" class="ai-box">Eingabe erwartet...</div>
             <label>Markt-Kategorie</label>
-            <input id="pos-cat" placeholder="Z.B. Performance Agentur" oninput="liveSave()">
-            <label>USP (Spezifisches Versprechen)</label>
-            <textarea id="pos-offer" placeholder="Was machst du anders?" oninput="liveSave(); auditPos()"></textarea>
-            <label>Vertrauensbeweis (Proof)</label>
-            <input id="pos-proof" placeholder="Case Studies / Expertise" oninput="liveSave()">
+            <input id="pos-cat" placeholder="Z.B. E-Com Agentur" oninput="liveUpdate()">
+            <label>USP (Haupt-Versprechen)</label>
+            <textarea id="pos-offer" placeholder="Warum du?" oninput="liveUpdate()"></textarea>
         </div>
     </div>
 
     <div id="page-persona" class="page">
         <div class="card">
             <h3>Kunden-Psychologie</h3>
-            <label>Die Hölle (Problem)</label>
-            <textarea id="per-pain" placeholder="Was schmerzt die Zielgruppe?" oninput="liveSave()"></textarea>
-            <label>Der Himmel (Ziel)</label>
-            <textarea id="per-gain" placeholder="Was ist der Wunsch?" oninput="liveSave()"></textarea>
-            <label>Haupteinwand</label>
-            <input id="per-obj" placeholder="Z.B. Zu teuer" oninput="liveSave()">
+            <div id="ai-per-suggest" class="ai-box">Analysiere Schmerzpunkte...</div>
+            <label>Der Schmerz (Hölle)</label>
+            <textarea id="per-pain" placeholder="Was brennt?" oninput="liveUpdate()"></textarea>
+            <label>Das Ziel (Himmel)</label>
+            <textarea id="per-gain" placeholder="Was ist der Traum?" oninput="liveUpdate()"></textarea>
         </div>
     </div>
 
     <div id="page-funnel" class="page">
         <div class="card">
-            <h3>Funnel & Value Ladder</h3>
+            <h3>Funnel & Offer</h3>
+            <div id="ai-fun-suggest" class="ai-box">Plane Conversion...</div>
             <label>Lead Magnet</label>
-            <input id="fun-lead" placeholder="Z.B. Gratis Checkliste" oninput="liveSave()">
-            <label>Value Ladder</label>
-            <textarea id="fun-ladder" placeholder="Stufen der Angebote..." oninput="liveSave()"></textarea>
-            <label>Abschluss-Mechanismus</label>
-            <input id="fun-conv" placeholder="Z.B. Strategie-Call" oninput="liveSave()">
-        </div>
-    </div>
-
-    <div id="page-economics" class="page">
-        <div class="card">
-            <h3>Business Economics</h3>
-            <label>CAC (Kosten/Kunde)</label>
-            <input type="number" id="eco-cac" oninput="liveSave()">
-            <label>LTV (Wert/Kunde)</label>
-            <input type="number" id="eco-ltv" oninput="liveSave()">
-            <label>Margen-Notiz</label>
-            <textarea id="eco-margin" oninput="liveSave()"></textarea>
+            <input id="fun-lead" placeholder="Z.B. PDF Report" oninput="liveUpdate()">
+            <label>Backend Offer</label>
+            <input id="fun-ladder" placeholder="Z.B. Coaching" oninput="liveUpdate()">
         </div>
     </div>
 
     <div id="page-action" class="page">
         <div class="card">
-            <h3>⚡ Task Architect</h3>
-            <div id="task-output"></div>
-            <button onclick="generateActionPlan()" style="margin-top:20px;">Abhängigkeiten prüfen & Plan laden</button>
+            <h3>⚡ Implementierungs-Roadmap</h3>
+            <div id="roadmap-output" class="roadmap-container"></div>
+            <button onclick="renderRoadmap()">Aktualisieren</button>
         </div>
     </div>
 
@@ -168,14 +151,11 @@
 const setS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const getS=(k,d)=>JSON.parse(localStorage.getItem(k))||d;
 
-// PASSWORT-CHECK
 function checkPw(){ 
     if(document.getElementById('pw-input').value === "Concept"){ 
         document.getElementById('login-screen').style.display='none'; 
         document.getElementById('app-content').style.display='block'; 
-        loadData();
-    } else {
-        alert("Falsches Passwort, Dawg!");
+        loadAll();
     }
 }
 
@@ -184,58 +164,60 @@ function navTo(id){
     document.getElementById('page-'+id).classList.add('active'); 
     document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active')); 
     const btn=document.getElementById('n-'+id); if(btn)btn.classList.add('active');
-    document.getElementById('header-title').innerText = id.toUpperCase();
-    if(id === 'action') generateActionPlan();
+    if(id === 'action') renderRoadmap();
 }
 
-function liveSave() {
+function liveUpdate() {
     const data = {
         posCat: document.getElementById('pos-cat').value,
         posOffer: document.getElementById('pos-offer').value,
-        posProof: document.getElementById('pos-proof').value,
         perPain: document.getElementById('per-pain').value,
         perGain: document.getElementById('per-gain').value,
-        perObj: document.getElementById('per-obj').value,
         funLead: document.getElementById('fun-lead').value,
-        funLadder: document.getElementById('fun-ladder').value,
-        funConv: document.getElementById('fun-conv').value,
-        ecoCac: document.getElementById('eco-cac').value,
-        ecoLtv: document.getElementById('eco-ltv').value,
-        ecoMargin: document.getElementById('eco-margin').value
+        funLadder: document.getElementById('fun-ladder').value
     };
-    setS('strat_v10_data', data);
+    setS('strat_v12', data);
+    
+    // AI Mitdenken
+    if(data.posOffer.length > 5) document.getElementById('ai-pos-suggest').innerHTML = "💡 <b>AI:</b> Fokus auf '" + data.posOffer.split(' ')[0] + "' als Kern-Narrativ in der gesamten Copy.";
+    if(data.perPain.length > 5) document.getElementById('ai-per-suggest').innerHTML = "💡 <b>AI:</b> Nutze diesen Schmerz für eine 3-stufige E-Mail-Serie (P-A-S).";
 }
 
-function loadData() {
-    const d = getS('strat_v10_data', {});
-    const fields = ['pos-cat', 'pos-offer', 'pos-proof', 'per-pain', 'per-gain', 'per-obj', 'fun-lead', 'fun-ladder', 'fun-conv', 'eco-cac', 'eco-ltv', 'eco-margin'];
-    fields.forEach(id => {
-        const key = id.replace(/-([a-z])/g, g => g[1].toUpperCase());
-        if(d[key]) document.getElementById(id).value = d[key];
+function loadAll() {
+    const d = getS('strat_v12', {});
+    Object.keys(d).forEach(k => {
+        const el = document.getElementById(k.replace(/[A-Z]/g, m => "-" + m.toLowerCase()));
+        if(el) el.value = d[k];
     });
 }
 
-function auditPos() {
-    const offer = document.getElementById('pos-offer').value;
-    const fb = document.getElementById('ai-pos-feedback');
-    if(offer.length > 5) {
-        fb.style.display = "block";
-        fb.innerHTML = offer.length < 40 ? "💡 <b>AI:</b> Zu vage. Nenne Zahlen!" : "✅ <b>AI:</b> Gute Tiefe erreicht.";
-    } else fb.style.display = "none";
-}
-
-function generateActionPlan() {
-    const d = getS('strat_v10_data', {});
-    let tasks = [];
-    if(d.posOffer) tasks.push("✅ Core Positioning steht.");
-    else tasks.push("⏳ Blocker: Positionierung definieren.");
+function renderRoadmap() {
+    const d = getS('strat_v12', {});
+    const out = document.getElementById('roadmap-output');
     
-    if(d.perPain) tasks.push("🧠 Kunden-Psychologie-Map erstellt.");
-    else if(d.posOffer) tasks.push("⏳ Aufgabe: Psychografisches Profiling.");
+    const steps = [
+        { id: 'foundation', label: 'Phase 1: Fundament', tasks: [
+            { t: 'Positionierung finalisieren', status: d.posOffer ? 'complete' : 'ready' },
+            { t: 'Zielgruppen-Psychogramm erstellen', status: d.posOffer ? (d.perPain ? 'complete' : 'ready') : 'blocked' }
+        ]},
+        { id: 'offer', label: 'Phase 2: Angebot & Assets', tasks: [
+            { t: 'Lead-Magnet "'+(d.funLead || 'unbekannt')+'" erstellen', status: d.perPain ? (d.funLead ? 'complete' : 'ready') : 'blocked' },
+            { t: 'Backend Offer "' +(d.funLadder || 'unbekannt')+'" verpacken', status: d.funLead ? (d.funLadder ? 'complete' : 'ready') : 'blocked' }
+        ]},
+        { id: 'scale', label: 'Phase 3: Umsetzung & Traffic', tasks: [
+            { t: 'Landingpage für '+(d.funLead || 'Lead-Magnet')+' live setzen', status: d.funLadder ? 'ready' : 'blocked' },
+            { t: 'Erste Kampagne basierend auf USP schalten', status: d.funLadder ? 'ready' : 'blocked' }
+        ]}
+    ];
 
-    if(d.funLead && d.perPain) tasks.push("⚡ Lead-Magnet '" + d.funLead + "' basierend auf Schmerzpunkt erstellen.");
-    
-    document.getElementById('task-output').innerHTML = tasks.map(t => `<div class="task-item">${t}</div>`).join('');
+    out.innerHTML = steps.map(s => `
+        <div class="phase-label">${s.label}</div>
+        ${s.tasks.map(t => `
+            <div class="task-node task-${t.status}">
+                ${t.status === 'complete' ? '✅' : (t.status === 'blocked' ? '🔒' : '🚀')} ${t.t}
+            </div>
+        `).join('')}
+    `).join('');
 }
 </script>
 </body>
